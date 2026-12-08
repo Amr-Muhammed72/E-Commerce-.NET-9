@@ -1,19 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Ecom.Core.Entites;
 
 namespace Ecom.Core.Repository_Contract
 {
-    public interface IUnitOfWork:IDisposable
+    public interface IUnitOfWork : IDisposable
     {
-        Task<int> CompleteAsync();
-        public IProductRepositry Products { get;}
-        public IPhotoRepositry Photos { get; }
+        IProductRepositry Products { get; }
+        IPhotoRepositry Photos { get; }
+        ICategoryRepositry Categories { get; }
+        ICartRepositry Carts { get; }
+        IOrderRepositry Orders { get; }
+        IReviewRepositry Reviews { get; }
+        IWishlistRepositry Wishlist { get; }
+        IGenericRepositry<Address> Addresses { get; }
+        IGenericRepositry<DeliveryMethod> DeliveryMethods { get; }
+        IGenericRepositry<Coupon> Coupons { get; }
 
-        public ICategoryRepositry Categories { get; }
-
-
+        Task<int> CompleteAsync(CancellationToken cancellationToken = default);
     }
 }

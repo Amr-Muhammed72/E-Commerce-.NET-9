@@ -1,20 +1,16 @@
-﻿using Ecom.Core.Contracts.Photo;
-using Ecom.Core.Entites;
 using Microsoft.AspNetCore.Http;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Ecom.Core.Contracts.Product
 {
-    public record ProductRequest
-    (
-     string Name,
-     string Description,
-     decimal Price,
-     IFormFileCollection Photos,
-     int CategoryId 
-    );
+    public class ProductRequest
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public decimal Price { get; set; }
+        public decimal? OldPrice { get; set; }
+        public int Stock { get; set; }
+        public int CategoryId { get; set; }
+        public bool IsActive { get; set; } = true;
+        public IFormFileCollection? Photos { get; set; }
+    }
 }

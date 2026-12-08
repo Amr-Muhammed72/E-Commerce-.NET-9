@@ -1,18 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace Ecom.Core.Entites
 {
-    public class Category
+    public class Category : BaseEntity
     {
-        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
 
-        public string Name { get; set; }
-        public string Description { get; set; }
-
-        public ICollection<Product> products { get; set; } = new HashSet<Product>();
+        public ICollection<Product> Products { get; set; } = new HashSet<Product>();
     }
 }

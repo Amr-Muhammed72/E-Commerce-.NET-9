@@ -1,13 +1,8 @@
-﻿using Ecom.Core.Entites;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Ecom.Core.Entites;
 
 namespace Ecom.Core.Repository_Contract
 {
-    public interface IPhotoRepositry:IGenericRepositry<Photo>
+    public interface IPhotoRepositry : IGenericRepositry<Photo>
     {
     }
 }

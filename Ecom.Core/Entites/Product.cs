@@ -1,22 +1,22 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace Ecom.Core.Entites
 {
-    public class Product
+    public class Product : BaseEntity
     {
-        public int Id { get; set; }
-        public string Name { get; set; }
-        public string Description { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
         public decimal Price { get; set; }
-        public List<Photo> Photos { get; set; } = new();
-        public int CategoryId { get; set; }
-        [ForeignKey(nameof(CategoryId))]
-        public virtual Category Category { get; set; }
+        public decimal? OldPrice { get; set; }
+        public int Stock { get; set; }
+        public bool IsActive { get; set; } = true;
+        public double AverageRating { get; set; }
+        public int ReviewsCount { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+        public byte[] RowVersion { get; set; } = [];
 
+        public int CategoryId { get; set; }
+        public Category Category { get; set; } = default!;
+
+        public List<Photo> Photos { get; set; } = [];
+        public ICollection<Review> Reviews { get; set; } = new HashSet<Review>();
     }
 }

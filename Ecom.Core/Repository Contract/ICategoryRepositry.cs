@@ -1,15 +1,11 @@
-﻿using Ecom.Core.Entites;
-using Ecom.Core.Repository_Contract;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Ecom.Core.Contracts.Category;
+using Ecom.Core.Entites;
 
 namespace Ecom.Core.Repository_Contract
 {
-    public interface ICategoryRepositry:IGenericRepositry<Category>
+    public interface ICategoryRepositry : IGenericRepositry<Category>
     {
-        
+        Task<IReadOnlyList<CategoryResponse>> GetAllWithProductsCountAsync();
+        Task<CategoryResponse?> GetWithProductsCountAsync(int id);
     }
 }

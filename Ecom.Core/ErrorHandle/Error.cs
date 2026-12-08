@@ -1,10 +1,7 @@
-
-namespace Ecom.Core.ErrorHandle;
-
-public class Error
+namespace Ecom.Core.ErrorHandle
 {
-    public record Errors(string Code, string Description, int? StatusCode)
+    public record Error(string Code, string Description, int? StatusCode)
     {
-        public static readonly Errors None = new(string.Empty, string.Empty, null);
+        public static readonly Error None = new(string.Empty, string.Empty, null);
     }
 }

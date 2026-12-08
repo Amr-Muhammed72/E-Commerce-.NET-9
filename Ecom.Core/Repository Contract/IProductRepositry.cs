@@ -1,16 +1,14 @@
-﻿using Ecom.Core.Contracts.Product;
+using Ecom.Core.Contracts.Product;
 using Ecom.Core.Entites;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Ecom.Core.Repository_Contract
 {
-    public interface IProductRepositry:IGenericRepositry<Product>
+    public interface IProductRepositry : IGenericRepositry<Product>
     {
-         Task<bool> AddProductAsync(ProductRequest product);
-         Task<bool> DeleteProductWithImagesAsync(int id);
+        Task<(IReadOnlyList<Product> Items, int TotalCount)> GetPagedAsync(ProductQuery query);
+        Task<Product?> GetDetailsAsync(int id);
+        Task<IReadOnlyList<Product>> GetByIdsAsync(IEnumerable<int> ids);
+        Task<bool> HasOrdersAsync(int productId);
+        Task<IReadOnlyList<Product>> GetLowStockAsync(int threshold, int take);
     }
 }

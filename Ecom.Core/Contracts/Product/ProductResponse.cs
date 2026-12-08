@@ -1,19 +1,19 @@
-﻿using Ecom.Core.Contracts.Photo;
-using Ecom.Core.Entites;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace Ecom.Core.Contracts.Product
 {
-    public record ProductResponse
-    (
-     string Name,
-     string Description,
-     decimal Price,
-     List<PhotoResponse> Photos,
-     string CategoryName
-    );
+    public record ProductResponse(
+        int Id,
+        string Name,
+        string Description,
+        decimal Price,
+        decimal? OldPrice,
+        int Stock,
+        bool IsActive,
+        double AverageRating,
+        int ReviewsCount,
+        int CategoryId,
+        string CategoryName,
+        List<PhotoResponse> Photos,
+        DateTime CreatedAt);
+
+    public record PhotoResponse(int Id, string ImageName);
 }

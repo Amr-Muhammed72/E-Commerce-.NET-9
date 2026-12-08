@@ -1,13 +1,13 @@
-﻿using Ecom.Core.Contracts.Category;
-using Ecom.Core.Contracts.Photo;
+using Ecom.Core.Contracts.Account;
+using Ecom.Core.Contracts.Cart;
+using Ecom.Core.Contracts.Order;
 using Ecom.Core.Contracts.Product;
+using Ecom.Core.Contracts.Review;
+using Ecom.Core.Contracts.Wishlist;
 using Ecom.Core.Entites;
+using Ecom.Core.Entites.Authentication;
+using Ecom.Core.Entites.Orders;
 using Mapster;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Ecom.Core.Mapping
 {
@@ -16,23 +16,46 @@ namespace Ecom.Core.Mapping
         public void Register(TypeAdapterConfig config)
         {
             config.NewConfig<Product, ProductResponse>()
-                .Map(d => d.CategoryName, s => s.Category.Name)
-                .Map(d => d.Photos, s => s.Photos.Adapt<List<PhotoResponse>>());
-
+                .Map(d => d.CategoryName, s => s.Category != null ? s.Category.Name : string.Empty);
 
             config.NewConfig<ProductRequest, Product>()
-                .Map(d => d.Name, s => s.Name)
-                .Map(d => d.Description, s => s.Description)
-                .Map(d => d.Price, s => s.Price)
-                .Map(d => d.CategoryId, s => s.CategoryId)
-                .Ignore(dest => dest.Id)
-                .Ignore(dest => dest.Photos)
-                .Ignore(dest => dest.Category);
+                .Ignore(d => d.Id)
+                .Ignore(d => d.Photos)
+                .Ignore(d => d.Category)
+                .Ignore(d => d.CreatedAt)
+                .Ignore(d => d.RowVersion);
 
+            config.NewConfig<Review, ReviewResponse>()
+                .Map(d => d.UserName, s => $"{s.User.FirstName} {s.User.LastName}");
 
-            config.NewConfig<Category, CategoryResponse>()
-                .Map(d => d.products, s => s.products.Adapt<List<ProductResponse>>());
+            config.NewConfig<CartItem, CartItemResponse>()
+                .Map(d => d.ProductName, s => s.Product.Name)
+                .Map(d => d.PictureUrl, s => s.Product.Photos.Select(p => p.ImageName).FirstOrDefault())
+                .Map(d => d.UnitPrice, s => s.Product.Price)
+                .Map(d => d.Stock, s => s.Product.Stock)
+                .Map(d => d.LineTotal, s => s.Product.Price * s.Quantity);
 
+            config.NewConfig<WishlistItem, WishlistItemResponse>()
+                .Map(d => d.Name, s => s.Product.Name)
+                .Map(d => d.Price, s => s.Product.Price)
+                .Map(d => d.PictureUrl, s => s.Product.Photos.Select(p => p.ImageName).FirstOrDefault())
+                .Map(d => d.InStock, s => s.Product.Stock > 0)
+                .Map(d => d.AddedAt, s => s.CreatedAt);
+
+            config.NewConfig<AddressRequest, ShippingAddress>();
+            config.NewConfig<Address, ShippingAddress>();
+
+            config.NewConfig<OrderItem, OrderItemResponse>()
+                .Map(d => d.LineTotal, s => s.UnitPrice * s.Quantity);
+
+            config.NewConfig<Order, OrderResponse>()
+                .Map(d => d.DeliveryMethod, s => s.DeliveryMethod != null ? s.DeliveryMethod.Name : string.Empty);
+
+            config.NewConfig<Order, OrderSummaryResponse>()
+                .Map(d => d.ItemsCount, s => s.Items.Sum(i => i.Quantity));
+
+            config.NewConfig<ApplicationUser, UserProfileResponse>()
+                .Map(d => d.Email, s => s.Email ?? string.Empty);
         }
     }
 }

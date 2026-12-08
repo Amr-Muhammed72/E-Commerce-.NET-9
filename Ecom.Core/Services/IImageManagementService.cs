@@ -1,16 +1,10 @@
-﻿using Microsoft.AspNetCore.Http;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 
 namespace Ecom.Core.Services
 {
     public interface IImageManagementService
     {
-        Task<List<string>> UploadImageAsync(IFormFileCollection files, string src);
-        Task<bool> DeleteImageAsync(string src);
-
+        Task<List<string>> UploadImageAsync(IEnumerable<IFormFile> files, string folder);
+        bool DeleteImage(string path);
     }
 }
