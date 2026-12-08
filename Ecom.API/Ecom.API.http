@@ -1,6 +1,59 @@
-@Ecom.API_HostAddress = http://localhost:5090
+@host = http://localhost:5090
+@token = paste_token_here
 
-GET {{Ecom.API_HostAddress}}/weatherforecast/
-Accept: application/json
+### login as admin
+POST {{host}}/api/auth/login
+Content-Type: application/json
 
-###
+{
+  "email": "admin@ecom.com",
+  "password": "Admin@12345"
+}
+
+### register
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "firstName": "Ahmed",
+  "lastName": "Ali",
+  "email": "ahmed@test.com",
+  "password": "Pass@1234",
+  "gender": "Male"
+}
+
+### products (search, filter, sort, paging)
+GET {{host}}/api/products?search=shoes&minPrice=100&maxPrice=3000&sort=price_asc&pageNumber=1&pageSize=10
+
+### categories
+GET {{host}}/api/categories
+
+### cart
+GET {{host}}/api/cart
+Authorization: Bearer {{token}}
+
+### add to cart
+POST {{host}}/api/cart/items
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "quantity": 2
+}
+
+### place order
+POST {{host}}/api/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "addressId": 1,
+  "deliveryMethodId": 1,
+  "paymentMethod": "CashOnDelivery",
+  "couponCode": null
+}
+
+### dashboard (admin)
+GET {{host}}/api/admin/dashboard
+Authorization: Bearer {{token}}
