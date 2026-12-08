@@ -4,6 +4,7 @@ using Ecom.Core.Entities.Identity;
 using Ecom.Core.Settings;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -27,6 +28,9 @@ namespace Ecom.Infrastructure.Data.Seed
                 provider.GetRequiredService<IOptions<AdminSettings>>().Value, logger);
             await SeedCatalogAsync(context);
             await SeedDeliveryMethodsAsync(context);
+
+            if (provider.GetRequiredService<IConfiguration>().GetValue<bool>("SeedDemoData"))
+                await DemoDataSeeder.SeedAsync(context, provider.GetRequiredService<UserManager<ApplicationUser>>());
         }
 
         private static async Task SeedRolesAsync(RoleManager<IdentityRole> roleManager)
