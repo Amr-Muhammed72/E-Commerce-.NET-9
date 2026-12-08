@@ -1,24 +1,25 @@
-using Ecom.Infrastructure;
-using Ecom.Service;
 using Ecom.Core;
+using Ecom.Infrastructure;
+using Ecom.Infrastructure.Data.Seed;
+using Ecom.Service;
+using Microsoft.Extensions.FileProviders;
 
 namespace Ecom.API
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            builder.Services.AddControllers();
+            builder.Services.AddAPIDependencyInjection(builder.Configuration, builder.Environment);
             builder.Services.AddCoreDependencyInjection(builder.Configuration);
             builder.Services.AddRepositoryDependencyInjection(builder.Configuration);
             builder.Services.AddServicesDependencyInjection(builder.Configuration);
 
-            builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
-
             var app = builder.Build();
+
+            app.UseExceptionHandler();
 
             if (app.Environment.IsDevelopment())
             {
@@ -27,13 +28,18 @@ namespace Ecom.API
             }
 
             app.UseHttpsRedirection();
-            
-            // Enable serving static files (images) from wwwroot
-            app.UseStaticFiles();
-            
+            app.UseStaticFiles(new StaticFileOptions { FileProvider = app.Services.GetRequiredService<IFileProvider>() });
+            app.UseCors(DependencyInjection.CorsPolicy);
+            app.UseRateLimiter();
+            app.UseAuthentication();
             app.UseAuthorization();
+
             app.MapControllers();
-            app.Run();
+            app.MapHealthChecks("/health");
+
+            await DbInitializer.InitializeAsync(app.Services);
+
+            await app.RunAsync();
         }
     }
 }

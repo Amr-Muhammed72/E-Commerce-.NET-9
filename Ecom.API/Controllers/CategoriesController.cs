@@ -1,6 +1,8 @@
-﻿using Ecom.Core.Contracts.Category;
+using Ecom.API.Extensions;
+using Ecom.Core.Consts;
+using Ecom.Core.Contracts.Category;
 using Ecom.Core.Service_Contract;
-using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Ecom.API.Controllers
@@ -16,83 +18,43 @@ namespace Ecom.API.Controllers
             _categoryService = categoryService;
         }
 
-        [HttpGet("All-Categories")]
-        public async Task<IActionResult> GetAllCategories()
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
         {
-            try
-            {
-                var categories = await _categoryService.GetAllCategoriesAsync();
-                return Ok(categories);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            return Ok(await _categoryService.GetAllAsync());
         }
 
-        [HttpGet("Get-Category/{id}")]
-        public async Task<IActionResult> GetCategoryById(int id)
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> Get(int id)
         {
-            try
-            {
-                var category = await _categoryService.GetCategoryByIdAsync(id);
-                if (category is null)
-                    return NotFound($"Category with ID {id} not found");
-                
-                return Ok(category);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
-        }
-        [HttpPost("Add-Category")]
-        public async Task<IActionResult> AddCategory(CategoryRequest categoryRequest)
-        {
-            try
-            {
-                var category = await _categoryService.AddCategoryAsync(categoryRequest);
-                return Ok(new { message = "Category has been added successfully", category });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            var result = await _categoryService.GetByIdAsync(id);
+            return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
         }
 
-        [HttpPut("Update-Category/{id}")]
-        public async Task<IActionResult> UpdateCategory(int id, CategoryRequest categoryRequest)
+        [HttpPost]
+        [Authorize(Roles = Roles.Admin)]
+        public async Task<IActionResult> Add(CategoryRequest request)
         {
-            try
-            {
-                var category = await _categoryService.UpdateCategoryAsync(id, categoryRequest);
-                if (category is null)
-                    return NotFound($"Category with ID {id} not found");
-                
-                return Ok(new { message = "Category has been updated successfully", category });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            var result = await _categoryService.AddAsync(request);
+            return result.IsSuccess
+                ? CreatedAtAction(nameof(Get), new { id = result.Value.Id }, result.Value)
+                : result.ToProblem();
         }
 
-        [HttpDelete("Delete-Category/{id}")]
-        public async Task<IActionResult> DeleteCategory(int id)
+        [HttpPut("{id:int}")]
+        [Authorize(Roles = Roles.Admin)]
+        public async Task<IActionResult> Update(int id, CategoryRequest request)
         {
-            try
-            {
-                var result = await _categoryService.DeleteCategoryAsync(id);
-                if (!result)
-                    return NotFound($"Category with ID {id} not found");
-                
-                return Ok(new { message = "Category has been deleted successfully" });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            var result = await _categoryService.UpdateAsync(id, request);
+            return result.IsSuccess ? NoContent() : result.ToProblem();
         }
 
+        [HttpDelete("{id:int}")]
+        [Authorize(Roles = Roles.Admin)]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var result = await _categoryService.DeleteAsync(id);
+            return result.IsSuccess ? NoContent() : result.ToProblem();
+        }
     }
 }

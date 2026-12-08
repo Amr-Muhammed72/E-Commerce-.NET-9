@@ -1,9 +1,8 @@
-﻿using Ecom.Core.Contracts.Category;
+using Ecom.API.Extensions;
+using Ecom.Core.Consts;
 using Ecom.Core.Contracts.Product;
-using Ecom.Core.Entites;
 using Ecom.Core.Service_Contract;
-using Ecom.Service.Services;
-using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Ecom.API.Controllers
@@ -13,89 +12,60 @@ namespace Ecom.API.Controllers
     public class ProductsController : ControllerBase
     {
         private readonly IProductService _productService;
+
         public ProductsController(IProductService productService)
         {
             _productService = productService;
         }
-        [HttpGet("All-Products")]
-        public async Task<IActionResult> GetAllProducts()
+
+        [HttpGet]
+        public async Task<IActionResult> GetAll([FromQuery] ProductQuery query)
         {
-            try
-            {
-                var products = await _productService.GetAllProductsAsync(x=>x.Category,x=>x.Photos);
-                return Ok(products);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            query.IncludeInactive = query.IncludeInactive && User.IsInRole(Roles.Admin);
+            return Ok(await _productService.GetAllAsync(query));
         }
 
-        [HttpGet("Get-Product/{id}")]
-        public async Task<IActionResult> GetProductById(int id)
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> Get(int id)
         {
-            try
-            {
-                var product = await _productService.GetProductByIdAsync(id,x=>x.Category,x=>x.Photos);
-                if (product is null)
-                    return NotFound($"Product with ID {id} not found");
-
-                return Ok(product);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            var result = await _productService.GetByIdAsync(id, User.IsInRole(Roles.Admin));
+            return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
         }
-        [HttpPost("Add-Product")]
+
+        [HttpPost]
+        [Authorize(Roles = Roles.Admin)]
         [Consumes("multipart/form-data")]
-
-        public async Task<IActionResult> AddProduct([FromForm] ProductRequest productRequest)
+        public async Task<IActionResult> Add([FromForm] ProductRequest request)
         {
-            try
-            {
-                var product = await _productService.AddProductAsync(productRequest);
-                return Ok(new { message = "Product has been added successfully", product });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            var result = await _productService.AddAsync(request);
+            return result.IsSuccess
+                ? CreatedAtAction(nameof(Get), new { id = result.Value.Id }, result.Value)
+                : result.ToProblem();
         }
 
-        [HttpPut("Update-Product/{id}")]
-        public async Task<IActionResult> UpdateProduct(int id, ProductRequest productRequest)
+        [HttpPut("{id:int}")]
+        [Authorize(Roles = Roles.Admin)]
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> Update(int id, [FromForm] ProductRequest request)
         {
-            try
-            {
-                var product = await _productService.UpdateProductAsync(id, productRequest);
-                if (product is null)
-                    return NotFound($"Product with ID {id} not found");
-
-                return Ok(new { message = "Product has been updated successfully", product });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            var result = await _productService.UpdateAsync(id, request);
+            return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
         }
 
-        [HttpDelete("Delete-Product/{id}")]
-        public async Task<IActionResult> DeleteCategory(int id)
+        [HttpDelete("{id:int}")]
+        [Authorize(Roles = Roles.Admin)]
+        public async Task<IActionResult> Delete(int id)
         {
-            try
-            {
-                var result = await _productService.DeleteProductAsync(id);
-                if (!result)
-                    return NotFound($"Product with ID {id} not found");
-
-                return Ok(new { message = "Product has been deleted successfully" });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            var result = await _productService.DeleteAsync(id);
+            return result.IsSuccess ? NoContent() : result.ToProblem();
         }
 
+        [HttpDelete("{id:int}/photos/{photoId:int}")]
+        [Authorize(Roles = Roles.Admin)]
+        public async Task<IActionResult> DeletePhoto(int id, int photoId)
+        {
+            var result = await _productService.DeletePhotoAsync(id, photoId);
+            return result.IsSuccess ? NoContent() : result.ToProblem();
+        }
     }
 }
