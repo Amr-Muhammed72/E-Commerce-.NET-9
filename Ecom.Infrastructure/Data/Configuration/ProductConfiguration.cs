@@ -1,11 +1,6 @@
-﻿using Ecom.Core.Entites;
+using Ecom.Core.Entites;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Ecom.Infrastructure.Data.Configuration
 {
@@ -13,13 +8,18 @@ namespace Ecom.Infrastructure.Data.Configuration
     {
         public void Configure(EntityTypeBuilder<Product> builder)
         {
-            builder.Property(x => x.Name).IsRequired();
-            builder.Property(x => x.Description).IsRequired();
-            builder.Property(x => x.Price).HasColumnType("decimal(18.2)");
-            builder.HasData(
-                new Product { Id = 1, Name = "test", Description = "For Seeding", CategoryId = 1, Price = 10 }
-            );
+            builder.Property(x => x.Name).IsRequired().HasMaxLength(150);
+            builder.Property(x => x.Description).IsRequired().HasMaxLength(2000);
+            builder.Property(x => x.Price).HasPrecision(18, 2);
+            builder.Property(x => x.OldPrice).HasPrecision(18, 2);
+            builder.Property(x => x.RowVersion).IsRowVersion();
 
+            builder.HasIndex(x => x.Name);
+
+            builder.HasOne(x => x.Category)
+                .WithMany(x => x.Products)
+                .HasForeignKey(x => x.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

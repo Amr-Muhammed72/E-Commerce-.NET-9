@@ -1,88 +1,91 @@
-﻿using Ecom.Core.Contracts.Product;
+using Ecom.Core.Contracts.Product;
 using Ecom.Core.Entites;
 using Ecom.Core.Repository_Contract;
-using Ecom.Core.Services;
 using Ecom.Infrastructure.Data;
-using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Ecom.Infrastructure.Repositries
 {
     public class ProductRepositry : GenericRepositry<Product>, IProductRepositry
     {
-        private  readonly IMapper _mapper;
-        private readonly IImageManagementService _imageManagementService;
-
-        public ProductRepositry(ApplicationDbContext context, IMapper mapper, IImageManagementService imageManagementService) : base(context)
+        public ProductRepositry(ApplicationDbContext context) : base(context)
         {
-            _mapper = mapper;
-            _imageManagementService = imageManagementService;
         }
-        public async Task<bool> AddProductAsync(ProductRequest productRequest)
+
+        public async Task<(IReadOnlyList<Product> Items, int TotalCount)> GetPagedAsync(ProductQuery query)
         {
-            if (productRequest == null)
-                return false;
-            
-            // Check if category exists
-            var categoryExists = await _context.Categories.AnyAsync(c => c.Id == productRequest.CategoryId);
-            if (!categoryExists)
-                throw new InvalidOperationException($"Category with ID {productRequest.CategoryId} does not exist.");
-            
-            // Map the request to product entity
-            var product = _mapper.Map<Product>(productRequest);
-            
-            // Initialize Photos collection
-            product.Photos = new List<Photo>();
-            
-            // Add and save the product first
-            await AddAsync(product);
-            await _context.SaveChangesAsync();
-            
-            // Upload images after product is saved to get the product ID
-            if (productRequest.Photos != null && productRequest.Photos.Count > 0)
+            var products = _context.Products.AsNoTracking();
+
+            if (!query.IncludeInactive)
+                products = products.Where(p => p.IsActive);
+
+            if (!string.IsNullOrWhiteSpace(query.Search))
             {
-                var imagePaths = await _imageManagementService.UploadImageAsync(productRequest.Photos, productRequest.Name);
-                var productImages = imagePaths.Select(path => new Photo
-                {
-                    ImageName = path,
-                    ProductId = product.Id
-                }).ToList();
-                
-                await _context.Photos.AddRangeAsync(productImages);
-                await _context.SaveChangesAsync();
+                var search = query.Search.Trim();
+                products = products.Where(p => p.Name.Contains(search) || p.Description.Contains(search));
             }
-            
-            return true;
+
+            if (query.CategoryId.HasValue)
+                products = products.Where(p => p.CategoryId == query.CategoryId);
+
+            if (query.MinPrice.HasValue)
+                products = products.Where(p => p.Price >= query.MinPrice);
+
+            if (query.MaxPrice.HasValue)
+                products = products.Where(p => p.Price <= query.MaxPrice);
+
+            if (query.InStock == true)
+                products = products.Where(p => p.Stock > 0);
+
+            var total = await products.CountAsync();
+
+            products = query.Sort?.ToLower() switch
+            {
+                ProductSort.PriceAsc => products.OrderBy(p => p.Price).ThenBy(p => p.Id),
+                ProductSort.PriceDesc => products.OrderByDescending(p => p.Price).ThenBy(p => p.Id),
+                ProductSort.Rating => products.OrderByDescending(p => p.AverageRating).ThenBy(p => p.Id),
+                ProductSort.Name => products.OrderBy(p => p.Name).ThenBy(p => p.Id),
+                _ => products.OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id)
+            };
+
+            var items = await products
+                .Skip((query.PageNumber - 1) * query.PageSize)
+                .Take(query.PageSize)
+                .Include(p => p.Category)
+                .Include(p => p.Photos)
+                .AsSplitQuery()
+                .ToListAsync();
+
+            return (items, total);
         }
 
-        public async Task<bool> DeleteProductWithImagesAsync(int id)
+        public Task<Product?> GetDetailsAsync(int id)
         {
-            var product = await _context.Set<Product>()
+            return _context.Products
+                .Include(p => p.Category)
                 .Include(p => p.Photos)
                 .FirstOrDefaultAsync(p => p.Id == id);
-                
-            if (product == null)
-                return false;
-            
-            // Delete physical image files
-            foreach (var photo in product.Photos)
-            {
-                await _imageManagementService.DeleteImageAsync(photo.ImageName);
-            }
-            
-            // Remove photos from database
-            _context.Photos.RemoveRange(product.Photos);
-            
-            // Remove product from database
-            _context.Set<Product>().Remove(product);
-            
-            return true;
         }
 
+        public async Task<IReadOnlyList<Product>> GetByIdsAsync(IEnumerable<int> ids)
+        {
+            var list = ids.Distinct().ToList();
+            return await _context.Products
+                .Include(p => p.Photos)
+                .Where(p => list.Contains(p.Id))
+                .ToListAsync();
+        }
+
+        public Task<bool> HasOrdersAsync(int productId) =>
+            _context.OrderItems.AnyAsync(i => i.ProductId == productId);
+
+        public async Task<IReadOnlyList<Product>> GetLowStockAsync(int threshold, int take)
+        {
+            return await _context.Products.AsNoTracking()
+                .Where(p => p.IsActive && p.Stock <= threshold)
+                .OrderBy(p => p.Stock)
+                .Take(take)
+                .ToListAsync();
+        }
     }
 }

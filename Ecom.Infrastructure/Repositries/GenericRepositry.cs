@@ -1,75 +1,61 @@
-﻿using Ecom.Core.Repository_Contract;
+using Ecom.Core.Repository_Contract;
 using Ecom.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Ecom.Infrastructure.Repositries
 {
     public class GenericRepositry<T> : IGenericRepositry<T> where T : class
     {
         protected readonly ApplicationDbContext _context;
+
         public GenericRepositry(ApplicationDbContext context)
         {
             _context = context;
         }
-        public async Task AddAsync(T entity)
-        {
-            await _context.Set<T>().AddAsync(entity);
-
-        }
-
-    
-        public async Task<IReadOnlyList<T>> GetAllAsync()
-        {
-            return await _context.Set<T>().AsNoTracking().ToListAsync();
-        }
 
         public async Task<IReadOnlyList<T>> GetAllAsync(params Expression<Func<T, object>>[] includes)
         {
-            IQueryable<T> query = _context.Set<T>();
-            foreach (var item in includes)
-                query = query.Include(item);
-            return await query.ToListAsync();
+            return await ApplyIncludes(_context.Set<T>().AsNoTracking(), includes).ToListAsync();
         }
 
-        public async Task<T> GetByIdAsync(int id)
+        public async Task<T?> GetByIdAsync(int id, params Expression<Func<T, object>>[] includes)
         {
-            return await _context.Set<T>().FindAsync(id);
+            if (includes.Length == 0)
+                return await _context.Set<T>().FindAsync(id);
+
+            return await ApplyIncludes(_context.Set<T>(), includes)
+                .FirstOrDefaultAsync(x => EF.Property<int>(x, "Id") == id);
         }
 
-        public async Task<T> GetByIdAsync(int id, params Expression<Func<T, object>>[] includes)
+        public async Task<T?> FirstOrDefaultAsync(Expression<Func<T, bool>> predicate, params Expression<Func<T, object>>[] includes)
         {
-            var entityType = _context.Model.FindEntityType(typeof(T));
-
-            var primaryKey = entityType.FindPrimaryKey();
-
-            var keyProperty = primaryKey.Properties.First();
-
-            IQueryable<T> query = _context.Set<T>();
-            foreach (var item in includes)
-                query = query.Include(item);
-
-            var entity = await query.FirstOrDefaultAsync(x =>
-                EF.Property<int>(x, keyProperty.Name) == id);
-
-            return entity;
+            return await ApplyIncludes(_context.Set<T>(), includes).FirstOrDefaultAsync(predicate);
         }
 
-        public async Task UpdateAsync(T entity)
+        public async Task<IReadOnlyList<T>> FindAsync(Expression<Func<T, bool>> predicate, params Expression<Func<T, object>>[] includes)
         {
-            _context.Entry(entity).State = EntityState.Modified;
-
+            return await ApplyIncludes(_context.Set<T>(), includes).Where(predicate).ToListAsync();
         }
-        public async Task DeleteAsync(int id)
+
+        public Task<bool> AnyAsync(Expression<Func<T, bool>> predicate) => _context.Set<T>().AnyAsync(predicate);
+
+        public Task<int> CountAsync(Expression<Func<T, bool>>? predicate = null) =>
+            predicate is null ? _context.Set<T>().CountAsync() : _context.Set<T>().CountAsync(predicate);
+
+        public async Task AddAsync(T entity) => await _context.Set<T>().AddAsync(entity);
+
+        public void Update(T entity) => _context.Set<T>().Update(entity);
+
+        public void Delete(T entity) => _context.Set<T>().Remove(entity);
+
+        public void DeleteRange(IEnumerable<T> entities) => _context.Set<T>().RemoveRange(entities);
+
+        private static IQueryable<T> ApplyIncludes(IQueryable<T> query, Expression<Func<T, object>>[] includes)
         {
-            var entity = await _context.Set<T>().FindAsync(id);
-            _context.Set<T>().Remove(entity);
+            foreach (var include in includes)
+                query = query.Include(include);
+            return query;
         }
-
     }
 }
