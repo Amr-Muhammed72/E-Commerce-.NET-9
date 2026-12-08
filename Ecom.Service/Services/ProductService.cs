@@ -1,97 +1,114 @@
-﻿using Ecom.Core.Contracts.Product;
+using Ecom.Core.Abstractions;
+using Ecom.Core.Contracts.Common;
+using Ecom.Core.Contracts.Product;
 using Ecom.Core.Entites;
+using Ecom.Core.ErrorHandle;
 using Ecom.Core.Repository_Contract;
 using Ecom.Core.Service_Contract;
+using Ecom.Core.Services;
 using Mapster;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Ecom.Service.Services
 {
     public class ProductService : IProductService
     {
+        private const string ImagesFolder = "products";
+
         private readonly IUnitOfWork _unitOfWork;
-        public ProductService(IUnitOfWork unitOfWork)
+        private readonly IImageManagementService _imageService;
+
+        public ProductService(IUnitOfWork unitOfWork, IImageManagementService imageService)
         {
             _unitOfWork = unitOfWork;
-        }
-        public async Task<IReadOnlyList<ProductResponse>> GetAllProductsAsync()
-        {
-            var products= await _unitOfWork.Products.GetAllAsync();
-            if (products is null)
-                return null;
-
-            var result = products.Adapt<IReadOnlyList<ProductResponse>>();
-
-            return result;
+            _imageService = imageService;
         }
 
-        public async Task<IReadOnlyList<ProductResponse>> GetAllProductsAsync(params Expression<Func<Product, object>>[] includes)
+        public async Task<PagedResponse<ProductResponse>> GetAllAsync(ProductQuery query)
         {
-            var products =await _unitOfWork.Products.GetAllAsync(includes);
-
-            if (products is null)
-                return null;
-            var result = products.Adapt<IReadOnlyList<ProductResponse>>();
-
-            return result;
+            var (items, total) = await _unitOfWork.Products.GetPagedAsync(query);
+            return PagedResponse<ProductResponse>.Create(items.Adapt<List<ProductResponse>>(), total, query);
         }
 
-        public async Task<ProductResponse?> GetProductByIdAsync(int id)
+        public async Task<Result<ProductResponse>> GetByIdAsync(int id, bool includeInactive = false)
         {
-            var product= await _unitOfWork.Products.GetByIdAsync(id);
-            if (product is null)
-                return null;
-            var result = product.Adapt<ProductResponse>();
+            var product = await _unitOfWork.Products.GetDetailsAsync(id);
+            if (product is null || (!product.IsActive && !includeInactive))
+                return ProductErrors.NotFound;
 
-
-            return result;
-
+            return Result.Success(product.Adapt<ProductResponse>());
         }
 
-        public async Task<ProductResponse?> GetProductByIdAsync(int id, params Expression<Func<Product, object>>[] includes)
+        public async Task<Result<ProductResponse>> AddAsync(ProductRequest request)
         {
-            var product = await _unitOfWork.Products.GetByIdAsync(id, includes);
-            if (product is null)
-                return null;
-            var result = product.Adapt<ProductResponse>();
+            if (!await _unitOfWork.Categories.AnyAsync(c => c.Id == request.CategoryId))
+                return ProductErrors.InvalidCategory;
 
-            return result;
+            var product = request.Adapt<Product>();
 
-        }
-        public async Task<ProductRequest> AddProductAsync(ProductRequest productRequest)
-        {
-           var check= await _unitOfWork.Products.AddProductAsync(productRequest);
-            if(!check)
-                return null;
+            if (request.Photos is { Count: > 0 })
+            {
+                var paths = await _imageService.UploadImageAsync(request.Photos, ImagesFolder);
+                product.Photos = paths.Select(p => new Photo { ImageName = p }).ToList();
+            }
+
+            await _unitOfWork.Products.AddAsync(product);
             await _unitOfWork.CompleteAsync();
-            return productRequest;
+
+            return await GetByIdAsync(product.Id, includeInactive: true);
         }
 
-        
-        public async Task<Product?> UpdateProductAsync(int id, ProductRequest productRequest)
+        public async Task<Result<ProductResponse>> UpdateAsync(int id, ProductRequest request)
         {
-            var product = await _unitOfWork.Products.GetByIdAsync(id);
+            var product = await _unitOfWork.Products.GetDetailsAsync(id);
             if (product is null)
-                return null;
-            productRequest.Adapt(product);
-            await _unitOfWork.Products.UpdateAsync(product);
-            await _unitOfWork.CompleteAsync();
-            return product;
-        }
-        public async Task<bool> DeleteProductAsync(int id)
-        {
-            var result = await _unitOfWork.Products.DeleteProductWithImagesAsync(id);
-            if (!result)
-                return false;
+                return ProductErrors.NotFound;
+
+            if (product.CategoryId != request.CategoryId && !await _unitOfWork.Categories.AnyAsync(c => c.Id == request.CategoryId))
+                return ProductErrors.InvalidCategory;
+
+            request.Adapt(product);
+            product.UpdatedAt = DateTime.UtcNow;
+
+            if (request.Photos is { Count: > 0 })
+            {
+                var paths = await _imageService.UploadImageAsync(request.Photos, ImagesFolder);
+                product.Photos.AddRange(paths.Select(p => new Photo { ImageName = p }));
+            }
 
             await _unitOfWork.CompleteAsync();
-            return true;
+
+            return await GetByIdAsync(id, includeInactive: true);
         }
 
+        public async Task<Result> DeleteAsync(int id)
+        {
+            var product = await _unitOfWork.Products.GetDetailsAsync(id);
+            if (product is null)
+                return Result.Failure(ProductErrors.NotFound);
+
+            if (await _unitOfWork.Products.HasOrdersAsync(id))
+                return Result.Failure(ProductErrors.HasOrders);
+
+            var images = product.Photos.Select(p => p.ImageName).ToList();
+
+            _unitOfWork.Products.Delete(product);
+            await _unitOfWork.CompleteAsync();
+
+            images.ForEach(i => _imageService.DeleteImage(i));
+            return Result.Success();
+        }
+
+        public async Task<Result> DeletePhotoAsync(int productId, int photoId)
+        {
+            var photo = await _unitOfWork.Photos.FirstOrDefaultAsync(p => p.Id == photoId && p.ProductId == productId);
+            if (photo is null)
+                return Result.Failure(ProductErrors.PhotoNotFound);
+
+            _unitOfWork.Photos.Delete(photo);
+            await _unitOfWork.CompleteAsync();
+
+            _imageService.DeleteImage(photo.ImageName);
+            return Result.Success();
+        }
     }
 }

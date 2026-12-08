@@ -1,86 +1,72 @@
-
+using Ecom.Core.Abstractions;
 using Ecom.Core.Contracts.Category;
 using Ecom.Core.Entites;
+using Ecom.Core.ErrorHandle;
 using Ecom.Core.Repository_Contract;
 using Ecom.Core.Service_Contract;
 using Mapster;
-using System.Collections.Generic;
-using System.Linq.Expressions;
 
 namespace Ecom.Service.Services
 {
     public class CategoryService : ICategoryService
     {
         private readonly IUnitOfWork _unitOfWork;
+
         public CategoryService(IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<IReadOnlyList<CategoryResponse>> GetAllCategoriesAsync()
+        public Task<IReadOnlyList<CategoryResponse>> GetAllAsync() =>
+            _unitOfWork.Categories.GetAllWithProductsCountAsync();
+
+        public async Task<Result<CategoryResponse>> GetByIdAsync(int id)
         {
-            var categories= await _unitOfWork.Categories.GetAllAsync();
-            if (categories is null)
-                return null;
-            var result = categories.Adapt<IReadOnlyList<CategoryResponse>>();
-            return result;
+            var category = await _unitOfWork.Categories.GetWithProductsCountAsync(id);
+            return category is null ? CategoryErrors.NotFound : Result.Success(category);
         }
-        //public async Task<IReadOnlyList<Category>> GetAllCategoriesAsync(params Expression<Func<Category, object>>[] includes)
-        //{
-        //    return await _unitOfWork.Categories.GetAllAsync(includes);
-        //}
 
-
-        public async Task<CategoryResponse?> GetCategoryByIdAsync(int id)
+        public async Task<Result<CategoryResponse>> AddAsync(CategoryRequest request)
         {
-            var categoy= await _unitOfWork.Categories.GetByIdAsync(id);
-            if (categoy is null)
-                return null;
-            var result = categoy.Adapt<CategoryResponse>();
+            if (await _unitOfWork.Categories.AnyAsync(c => c.Name == request.Name))
+                return CategoryErrors.Duplicated;
 
-            return result;
-        }
-        //public async Task<Category?> GetCategoryByIdAsync(int id, params Expression<Func<Category, object>>[] includes)
-        //{
-        //    return await _unitOfWork.Categories.GetByIdAsync(id,includes);
-
-        //}
-
-        public async Task<Category> AddCategoryAsync(CategoryRequest categoryRequest)
-        {
-            var category = categoryRequest.Adapt<Category>();
-
+            var category = request.Adapt<Category>();
             await _unitOfWork.Categories.AddAsync(category);
             await _unitOfWork.CompleteAsync();
-            
-            return category;
+
+            return Result.Success(new CategoryResponse(category.Id, category.Name, category.Description, 0));
         }
 
-        public async Task<Category?> UpdateCategoryAsync(int id, CategoryRequest categoryRequest)
+        public async Task<Result> UpdateAsync(int id, CategoryRequest request)
         {
             var category = await _unitOfWork.Categories.GetByIdAsync(id);
             if (category is null)
-                return null;
+                return Result.Failure(CategoryErrors.NotFound);
 
-            categoryRequest.Adapt(category);
-            await _unitOfWork.Categories.UpdateAsync(category);
+            if (await _unitOfWork.Categories.AnyAsync(c => c.Name == request.Name && c.Id != id))
+                return Result.Failure(CategoryErrors.Duplicated);
+
+            category.Name = request.Name;
+            category.Description = request.Description;
             await _unitOfWork.CompleteAsync();
 
-            return category;
+            return Result.Success();
         }
 
-        public async Task<bool> DeleteCategoryAsync(int id)
+        public async Task<Result> DeleteAsync(int id)
         {
             var category = await _unitOfWork.Categories.GetByIdAsync(id);
-            if (category == null)
-                return false;
+            if (category is null)
+                return Result.Failure(CategoryErrors.NotFound);
 
-            await _unitOfWork.Categories.DeleteAsync(id);
+            if (await _unitOfWork.Products.AnyAsync(p => p.CategoryId == id))
+                return Result.Failure(CategoryErrors.HasProducts);
+
+            _unitOfWork.Categories.Delete(category);
             await _unitOfWork.CompleteAsync();
 
-            return true;
+            return Result.Success();
         }
-
-        
     }
 }
