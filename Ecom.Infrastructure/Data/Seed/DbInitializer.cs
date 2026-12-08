@@ -1,6 +1,6 @@
-using Ecom.Core.Consts;
-using Ecom.Core.Entites;
-using Ecom.Core.Entites.Authentication;
+using Ecom.Core.Constants;
+using Ecom.Core.Entities;
+using Ecom.Core.Entities.Identity;
 using Ecom.Core.Settings;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

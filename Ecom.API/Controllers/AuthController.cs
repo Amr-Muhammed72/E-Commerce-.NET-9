@@ -1,6 +1,6 @@
 using Ecom.API.Extensions;
 using Ecom.Core.Contracts.Auth;
-using Ecom.Core.Service_Contract;
+using Ecom.Core.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 

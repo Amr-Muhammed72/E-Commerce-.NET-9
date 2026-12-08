@@ -4,7 +4,7 @@ using Ecom.Core.Contracts.Coupon;
 using Ecom.Core.Contracts.Order;
 using Ecom.Core.Contracts.Product;
 using Ecom.Core.Contracts.Review;
-using Ecom.Core.Entites.Orders;
+using Ecom.Core.Entities.Orders;
 using Ecom.Tests.Infrastructure;
 using System.Net;
 using System.Net.Http.Json;

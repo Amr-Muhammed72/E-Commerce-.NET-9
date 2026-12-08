@@ -1,4 +1,4 @@
-using Ecom.Core.Abstractions;
+using Ecom.Core.Common;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Ecom.API.Extensions

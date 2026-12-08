@@ -1,4 +1,4 @@
-using Ecom.Core.Services;
+using Ecom.Core.Interfaces.Providers;
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 

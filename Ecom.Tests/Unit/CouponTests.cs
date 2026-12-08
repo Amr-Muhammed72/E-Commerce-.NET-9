@@ -1,4 +1,4 @@
-using Ecom.Core.Entites;
+using Ecom.Core.Entities;
 
 namespace Ecom.Tests.Unit
 {

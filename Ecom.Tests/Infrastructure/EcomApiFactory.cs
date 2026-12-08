@@ -1,5 +1,5 @@
 using Ecom.API;
-using Ecom.Core.Services;
+using Ecom.Core.Interfaces.Providers;
 using Ecom.Infrastructure.Data;
 using Ecom.Infrastructure.Data.Seed;
 using Microsoft.AspNetCore.Hosting;
@@ -24,6 +24,7 @@ namespace Ecom.Tests.Infrastructure
             builder.UseSetting("ConnectionStrings:DefaultConnection",
                 Environment.GetEnvironmentVariable("ECOM_TEST_DB") ?? ConnectionString);
             builder.UseSetting("RateLimiting:AuthPermitLimit", "1000");
+            builder.UseSetting("Jwt:Key", "integration-tests-signing-key-1234567890");
 
             builder.ConfigureTestServices(services =>
             {

@@ -1,11 +1,11 @@
-using Ecom.Core.Abstractions;
+using Ecom.Core.Common;
 using Ecom.Core.Contracts.Common;
 using Ecom.Core.Contracts.Product;
-using Ecom.Core.Entites;
-using Ecom.Core.ErrorHandle;
-using Ecom.Core.Repository_Contract;
-using Ecom.Core.Service_Contract;
-using Ecom.Core.Services;
+using Ecom.Core.Entities;
+using Ecom.Core.Errors;
+using Ecom.Core.Interfaces.Repositories;
+using Ecom.Core.Interfaces.Services;
+using Ecom.Core.Interfaces.Providers;
 using Mapster;
 
 namespace Ecom.Service.Services

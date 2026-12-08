@@ -1,17 +1,13 @@
-using Ecom.Core.Service_Contract;
-using Ecom.Core.Services;
+using Ecom.Core.Interfaces.Services;
 using Ecom.Service.Services;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Ecom.Service
 {
     public static class DependencyInjection
     {
-        public static IServiceCollection AddServicesDependencyInjection(this IServiceCollection services, IConfiguration configuration)
+        public static IServiceCollection AddServices(this IServiceCollection services)
         {
-            services.AddSingleton<IImageManagementService, ImageManagementService>();
-
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<IAccountService, AccountService>();
             services.AddScoped<IUserService, UserService>();

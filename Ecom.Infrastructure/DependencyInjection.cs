@@ -1,10 +1,10 @@
-using Ecom.Core.Entites.Authentication;
-using Ecom.Core.Repository_Contract;
-using Ecom.Core.Services;
+using Ecom.Core.Entities.Identity;
+using Ecom.Core.Interfaces.Repositories;
+using Ecom.Core.Interfaces.Providers;
 using Ecom.Core.Settings;
 using Ecom.Infrastructure.Data;
-using Ecom.Infrastructure.Repositries;
-using Ecom.Infrastructure.Services;
+using Ecom.Infrastructure.Repositories;
+using Ecom.Infrastructure.Providers;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -14,7 +14,7 @@ namespace Ecom.Infrastructure
 {
     public static class DependencyInjection
     {
-        public static IServiceCollection AddRepositoryDependencyInjection(this IServiceCollection services, IConfiguration configuration)
+        public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
         {
             var connectionString = configuration.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
@@ -45,6 +45,7 @@ namespace Ecom.Infrastructure
             services.AddSingleton<IJwtProvider, JwtProvider>();
             services.AddScoped<IEmailService, EmailService>();
             services.AddScoped<IPaymentService, MockPaymentService>();
+            services.AddSingleton<IImageManagementService, ImageManagementService>();
 
             return services;
         }

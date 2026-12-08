@@ -1,39 +1,28 @@
-using Ecom.Core.Abstractions;
+using Ecom.Core.Common;
 using Ecom.Core.Contracts.Common;
 using Ecom.Core.Contracts.Users;
-using Ecom.Core.Entites.Authentication;
-using Ecom.Core.ErrorHandle;
-using Ecom.Core.Service_Contract;
+using Ecom.Core.Entities.Identity;
+using Ecom.Core.Errors;
+using Ecom.Core.Interfaces.Repositories;
+using Ecom.Core.Interfaces.Services;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 
 namespace Ecom.Service.Services
 {
     public class UserService : IUserService
     {
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public UserService(UserManager<ApplicationUser> userManager)
+        public UserService(UserManager<ApplicationUser> userManager, IUnitOfWork unitOfWork)
         {
             _userManager = userManager;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<PagedResponse<UserResponse>> GetAllAsync(UserQuery query)
         {
-            var users = _userManager.Users.AsNoTracking();
-
-            if (!string.IsNullOrWhiteSpace(query.Search))
-            {
-                var search = query.Search.Trim();
-                users = users.Where(u => u.Email!.Contains(search) || u.FirstName.Contains(search) || u.LastName.Contains(search));
-            }
-
-            var total = await users.CountAsync();
-            var page = await users
-                .OrderByDescending(u => u.CreatedAt)
-                .Skip((query.PageNumber - 1) * query.PageSize)
-                .Take(query.PageSize)
-                .ToListAsync();
+            var (page, total) = await _unitOfWork.Users.GetPagedAsync(query);
 
             var data = new List<UserResponse>();
             foreach (var user in page)

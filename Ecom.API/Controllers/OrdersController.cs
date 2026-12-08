@@ -1,6 +1,6 @@
 using Ecom.API.Extensions;
 using Ecom.Core.Contracts.Order;
-using Ecom.Core.Service_Contract;
+using Ecom.Core.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

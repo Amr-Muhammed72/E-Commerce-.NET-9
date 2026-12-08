@@ -1,4 +1,4 @@
-using Ecom.Core.ErrorHandle;
+using Ecom.Core.Errors;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 

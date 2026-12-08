@@ -1,10 +1,10 @@
-using Ecom.Core.Abstractions;
-using Ecom.Core.Consts;
+using Ecom.Core.Common;
+using Ecom.Core.Constants;
 using Ecom.Core.Contracts.Auth;
-using Ecom.Core.Entites.Authentication;
-using Ecom.Core.ErrorHandle;
-using Ecom.Core.Service_Contract;
-using Ecom.Core.Services;
+using Ecom.Core.Entities.Identity;
+using Ecom.Core.Errors;
+using Ecom.Core.Interfaces.Services;
+using Ecom.Core.Interfaces.Providers;
 using Ecom.Core.Settings;
 using Ecom.Service.Helpers;
 using Microsoft.AspNetCore.Identity;

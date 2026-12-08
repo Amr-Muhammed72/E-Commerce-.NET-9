@@ -1,8 +1,8 @@
 using Ecom.API.Extensions;
-using Ecom.Core.Consts;
+using Ecom.Core.Constants;
 using Ecom.Core.Contracts.Common;
 using Ecom.Core.Contracts.Review;
-using Ecom.Core.Service_Contract;
+using Ecom.Core.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

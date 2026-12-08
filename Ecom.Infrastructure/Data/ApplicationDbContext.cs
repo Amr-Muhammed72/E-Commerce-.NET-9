@@ -1,6 +1,6 @@
-using Ecom.Core.Entites;
-using Ecom.Core.Entites.Authentication;
-using Ecom.Core.Entites.Orders;
+using Ecom.Core.Entities;
+using Ecom.Core.Entities.Identity;
+using Ecom.Core.Entities.Orders;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;

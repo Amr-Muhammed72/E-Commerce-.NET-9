@@ -1,5 +1,5 @@
 using Ecom.Core.Contracts.Common;
-using Ecom.Core.Entites.Orders;
+using Ecom.Core.Entities.Orders;
 
 namespace Ecom.Core.Contracts.Order
 {

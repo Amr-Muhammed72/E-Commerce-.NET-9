@@ -12,10 +12,11 @@ namespace Ecom.API
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            builder.Services.AddAPIDependencyInjection(builder.Configuration, builder.Environment);
-            builder.Services.AddCoreDependencyInjection(builder.Configuration);
-            builder.Services.AddRepositoryDependencyInjection(builder.Configuration);
-            builder.Services.AddServicesDependencyInjection(builder.Configuration);
+            builder.Services
+                .AddApi(builder.Configuration, builder.Environment)
+                .AddCore()
+                .AddInfrastructure(builder.Configuration)
+                .AddServices();
 
             var app = builder.Build();
 

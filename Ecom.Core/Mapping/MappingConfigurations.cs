@@ -4,9 +4,9 @@ using Ecom.Core.Contracts.Order;
 using Ecom.Core.Contracts.Product;
 using Ecom.Core.Contracts.Review;
 using Ecom.Core.Contracts.Wishlist;
-using Ecom.Core.Entites;
-using Ecom.Core.Entites.Authentication;
-using Ecom.Core.Entites.Orders;
+using Ecom.Core.Entities;
+using Ecom.Core.Entities.Identity;
+using Ecom.Core.Entities.Orders;
 using Mapster;
 
 namespace Ecom.Core.Mapping

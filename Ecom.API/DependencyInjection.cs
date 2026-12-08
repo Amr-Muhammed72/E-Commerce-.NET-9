@@ -17,7 +17,7 @@ namespace Ecom.API
         public const string AuthRateLimitPolicy = "auth";
         public const string CorsPolicy = "default";
 
-        public static IServiceCollection AddAPIDependencyInjection(this IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
+        public static IServiceCollection AddApi(this IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
         {
             services.AddControllers(options => options.Filters.Add<ValidationFilter>())
                 .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
