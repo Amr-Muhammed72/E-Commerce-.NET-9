@@ -23,12 +23,7 @@ namespace Ecom.Infrastructure.Repositries
 
         }
 
-        public async Task DeleteAsync(int id)
-        {
-            var entity = await _context.Set<T>().FindAsync(id);
-            _context.Set<T>().Remove(entity);
-        }
-
+    
         public async Task<IReadOnlyList<T>> GetAllAsync()
         {
             return await _context.Set<T>().AsNoTracking().ToListAsync();
@@ -70,5 +65,11 @@ namespace Ecom.Infrastructure.Repositries
             _context.Entry(entity).State = EntityState.Modified;
 
         }
+        public async Task DeleteAsync(int id)
+        {
+            var entity = await _context.Set<T>().FindAsync(id);
+            _context.Set<T>().Remove(entity);
+        }
+
     }
 }

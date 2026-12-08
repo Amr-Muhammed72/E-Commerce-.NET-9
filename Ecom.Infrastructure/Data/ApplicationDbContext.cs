@@ -1,5 +1,5 @@
 ﻿using Ecom.Core.Entites.Authentication;
-using Ecom.Core.Entites.Product;
+using Ecom.Core.Entites;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System;

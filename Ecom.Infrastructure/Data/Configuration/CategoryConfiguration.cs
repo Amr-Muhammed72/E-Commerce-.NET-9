@@ -1,4 +1,4 @@
-﻿using Ecom.Core.Entites.Product;
+﻿using Ecom.Core.Entites;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;

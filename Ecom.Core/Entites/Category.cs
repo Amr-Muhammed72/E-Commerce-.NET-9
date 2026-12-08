@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Ecom.Core.Entites.Product
+namespace Ecom.Core.Entites
 {
     public class Category
     {
@@ -13,6 +13,6 @@ namespace Ecom.Core.Entites.Product
         public string Name { get; set; }
         public string Description { get; set; }
 
-        public ICollection<Product> products = new HashSet<Product>();
+        public ICollection<Product> products { get; set; } = new HashSet<Product>();
     }
 }

@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Ecom.Core\Ecom.Core.csproj" />
+    <ProjectReference Include="..\Ecom.Service\Ecom.Service.csproj" />
   </ItemGroup>
 
 </Project>

@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Ecom.Core.Entites.Product
+namespace Ecom.Core.Entites
 {
     public class Product
     {
@@ -13,7 +13,7 @@ namespace Ecom.Core.Entites.Product
         public string Name { get; set; }
         public string Description { get; set; }
         public decimal Price { get; set; }
-        public List<Photo> Photos { get; set; }
+        public List<Photo> Photos { get; set; } = new();
         public int CategoryId { get; set; }
         [ForeignKey(nameof(CategoryId))]
         public virtual Category Category { get; set; }

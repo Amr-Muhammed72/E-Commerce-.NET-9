@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using Ecom.Core.Service_Contract;
+using Ecom.Service.Services;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -12,6 +14,9 @@ namespace Ecom.Service
     {
         public static IServiceCollection AddServicesDependencyInjection(this IServiceCollection services, IConfiguration configuration)
         {
+            services.AddScoped<ICategoryService, CategoryService>();
+            services.AddScoped<IProductService, ProductService>();
+            
             return services;
         }
     }

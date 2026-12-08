@@ -1,4 +1,7 @@
 using Ecom.Infrastructure;
+using Ecom.Service;
+using Ecom.Core;
+
 namespace Ecom.API
 {
     public class Program
@@ -7,27 +10,29 @@ namespace Ecom.API
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
-
             builder.Services.AddControllers();
-            // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-            builder.Services.AddOpenApi();
+            builder.Services.AddCoreDependencyInjection(builder.Configuration);
             builder.Services.AddRepositoryDependencyInjection(builder.Configuration);
+            builder.Services.AddServicesDependencyInjection(builder.Configuration);
+
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen();
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
-                app.MapOpenApi();
+                app.UseSwagger();
+                app.UseSwaggerUI();
             }
 
             app.UseHttpsRedirection();
-
+            
+            // Enable serving static files (images) from wwwroot
+            app.UseStaticFiles();
+            
             app.UseAuthorization();
-
             app.MapControllers();
-
             app.Run();
         }
     }

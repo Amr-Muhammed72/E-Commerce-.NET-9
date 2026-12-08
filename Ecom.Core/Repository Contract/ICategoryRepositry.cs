@@ -1,4 +1,4 @@
-﻿using Ecom.Core.Entites.Product;
+﻿using Ecom.Core.Entites;
 using Ecom.Core.Repository_Contract;
 using System;
 using System.Collections.Generic;
